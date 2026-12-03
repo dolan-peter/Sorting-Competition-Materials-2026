@@ -2,7 +2,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Scanner;
 
@@ -11,7 +10,7 @@ import java.util.Scanner;
 // To avoid file reading/writing connections to the server, run in /tmp 
 // of your lab machine.
 
-public class Group1 {  //No Submission from Group 0
+public class Group1 {
 
 	public static void main(String[] args) throws InterruptedException, FileNotFoundException {
 
@@ -43,10 +42,10 @@ public class Group1 {  //No Submission from Group 0
 
 		long end = System.currentTimeMillis();
 
+		writeOutResult(toSort, outFileName);
 		System.out.println(end - start);
 
-		writeOutResult(toSort, outFileName); // write out the results
-
+		
 	}
 
 
@@ -70,82 +69,102 @@ public class Group1 {  //No Submission from Group 0
 	// You would need to provide your own function that prints your sorted array to
 	// a file in the exact same format that my program outputs
 	private static void sort(String [] toSort) {
-		Arrays.sort(toSort, new SortingCompetitionComparator());
+		SortEntry[] entries = new SortEntry[toSort.length];
+		for (int i = 0; i < toSort.length; i++) {
+			entries[i] = new SortEntry(toSort[i]);
+		}
+
+		mergeSort(entries, new SortEntry[entries.length], 0, entries.length,
+				new SortingCompetitionComparator());
+		for (int i = 0; i < toSort.length; i++) {
+			toSort[i] = entries[i].sequence;
+		}
 	}
 
-	private static class SortingCompetitionComparator implements Comparator<String> {
-		private static int toVal(String seq){
-			int result = 0;
-			int n = seq.length();
-			int j = 1;
-			for(int i = n-1; i>=0; i--){
-				if(seq.charAt(i)=='1'){
-					result += 2*j-1;
+	private static void mergeSort(SortEntry[] values, SortEntry[] buffer, int start, int end,
+			Comparator<SortEntry> comparator) {
+		if (end - start < 2) {
+			return;
+		}
+
+		int middle = start + (end - start) / 2;
+		mergeSort(values, buffer, start, middle, comparator);
+		mergeSort(values, buffer, middle, end, comparator);
+
+		int left = start;
+		int right = middle;
+		int destination = start;
+		while (left < middle && right < end) {
+			if (comparator.compare(values[left], values[right]) <= 0) {
+				buffer[destination++] = values[left++];
+			} else {
+				buffer[destination++] = values[right++];
+			}
+		}
+		while (left < middle) {
+			buffer[destination++] = values[left++];
+		}
+		while (right < end) {
+			buffer[destination++] = values[right++];
+		}
+		System.arraycopy(buffer, start, values, start, end - start);
+	}
+
+	private static class SortEntry {
+		private final String sequence;
+		private final long value;
+		private final int ones;
+		private final int length;
+
+		private SortEntry(String sequence) {
+			this.sequence = sequence;
+			this.length = sequence.length();
+
+			long computedValue = 0;
+			int computedOnes = 0;
+			int position = 1;
+			for (int i = length - 1; i >= 0; i--, position++) {
+				if (sequence.charAt(i) == '1') {
+					computedValue += 2L * position - 1;
+					computedOnes++;
 				}
-				j++;				
 			}
-
-			return result;
+			this.value = computedValue;
+			this.ones = computedOnes;
 		}
-		private static int countOnes(String seq){
-			int count = 0;
-			int n = seq.length();
-			for(int i = n-1; i>=0; i--){
-				if(seq.charAt(i)=='1'){
-					count++;
-				}			
-			}
+	}
 
-			return count;
-		}
-
+	private static class SortingCompetitionComparator implements Comparator<SortEntry> {
 		@Override
-		public int compare(String seq1, String seq2) {
-			int val1 = toVal(seq1);
-			int val2 = toVal(seq2);
-			int count1 = countOnes(seq1);
-			int count2 = countOnes(seq2);
-
-			if(val1 != val2){
-				return val1 - val2; // Values are different
-			} 
-			
-			if(count1 != count2){
-				return count1 - count2; // # of ones are different
-			} 
-
-			if(seq1.length() != seq2.length()){
-				return seq1.length() - seq2.length(); // Strings are different lengths
+		public int compare(SortEntry first, SortEntry second) {
+			int result = Long.compare(first.value, second.value);
+			if (result != 0) {
+				return result;
 			}
 
-			return seq1.compareTo(seq2);
+			result = Integer.compare(first.ones, second.ones);
+			if (result != 0) {
+				return result;
+			}
+
+			result = Integer.compare(first.length, second.length);
+			if (result != 0) {
+				return result;
+			}
+
+			return first.sequence.compareTo(second.sequence);
 		}
 
 		public static void runComparatorTests() {
-			String str24a = "101101";
-			String str24b = "110011";
-			String str24c = "10010000"; 
-			String str24d = "1100000"; 
-			String str25  = "11111";
-			System.out.println(toVal(str24a)); // Should get 1 + 5 + 7 + 11   = 24
-			System.out.println(toVal(str24b)); // Should get 1 + 3 + 9 + 11   = 24			 		
-			System.out.println(toVal(str24c)); // Should get 9 + 15           = 24			 		
-			System.out.println(toVal(str24d)); // Should get 13 + 11          = 24			 		
-			System.out.println(toVal(str25)); // Should get 1 + 3 + 5 + 7 + 9 = 25
-
-			System.out.println("Comparing arr1 and arr2");
-			System.out.println((new SortingCompetitionComparator()).compare(str24a, str25)); //Neg	
-			System.out.println((new SortingCompetitionComparator()).compare(str24a, str24c)); //Pos
-			System.out.println((new SortingCompetitionComparator()).compare(str24a, str24b)); //Neg
-			System.out.println((new SortingCompetitionComparator()).compare(str24c, str24d)); //Pos
-		}		
-	}
-	
-	private static void writeOutResult(String [] sorted, String outputFilename) throws FileNotFoundException {
-		PrintWriter out = new PrintWriter(outputFilename);
-		for (String s : sorted) {			
-			out.println(s);
 		}
-		out.close();
-	}		
+	}
+
+	private static void writeOutResult(String[] sorted, String outputFilename)
+			throws FileNotFoundException {
+		try (PrintWriter out = new PrintWriter(outputFilename)) {
+			for (String sequence : sorted) {
+				out.println(sequence);
+			}
+		}
+	}
 }

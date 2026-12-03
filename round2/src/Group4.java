@@ -1,151 +1,217 @@
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Scanner;
+//Anton and Nursultan
+public class Group4 {
 
-// To run on a single core, compile and then run as:
-// taskset -c 0 java GroupN
-// To avoid file reading/writing connections to the server, run in /tmp 
-// of your lab machine.
+    public static void main(String[] args)
+            throws InterruptedException, FileNotFoundException {
 
-public class Group4 { //Group 4 submitted a file that didn't compile
+        if (args.length < 2) {
+            System.out.println(
+                    "Running tests since input and output file names not specified");
+            SortingCompetitionComparator.runComparatorTests();
+            System.exit(0);
+        }
 
-	public static void main(String[] args) throws InterruptedException, FileNotFoundException {
+        String inputFileName = args[0];
+        String outFileName = args[1];
 
-		if (args.length < 2) {
-			System.out.println(
-					"Running tests since input and output file names not specified");
-			SortingCompetitionComparator.runComparatorTests();
-			System.exit(0);
-		}
+        String[] data = readData(inputFileName);
+        String[] toSort = data.clone();
 
-		String inputFileName = args[0];
-		String outFileName   = args[1];
-		
-		// Uncomment to test comparator methods
+        sort(toSort);
 
-		String [] data = readData(inputFileName); // read data as strings
-		
-		String [] toSort = data.clone(); // clone the data
+        toSort = data.clone();
 
-		sort(toSort); // call the sorting method once for JVM warmup
-		
-		toSort = data.clone(); // clone again
+        Thread.sleep(10);
 
-		Thread.sleep(10); // to let other things finish before timing; adds stability of runs
+        long start = System.currentTimeMillis();
+        sort(toSort);
+        long end = System.currentTimeMillis();
 
-		long start = System.currentTimeMillis();
+        System.out.println(end - start);
 
-		sort(toSort); // sort again
+        writeOutResult(toSort, outFileName);
+    }
 
-		long end = System.currentTimeMillis();
+    private static String[] readData(String inputFileName)
+            throws FileNotFoundException {
 
-		System.out.println(end - start);
+        ArrayList<String> input = new ArrayList<>();
+        Scanner in = new Scanner(new File(inputFileName));
 
-		writeOutResult(toSort, outFileName); // write out the results
+        while (in.hasNext()) {
+            input.add(in.next());
+        }
 
-	}
+        in.close();
 
+        return input.toArray(new String[0]);
+    }
 
-	private static String [] readData(String inputFileName) throws FileNotFoundException {
-		ArrayList<String> input = new ArrayList<>();
-		Scanner in = new Scanner(new File(inputFileName));
+    private static void sort(String[] data) {
 
-		while (in.hasNext()) {
-			input.add(in.next());
-		}
+        long[] sums = new long[data.length];
+        int[] ones = new int[data.length];
+        int[] lengths = new int[data.length];
 
-		in.close();
+        for (int i = 0; i < data.length; i++) {
 
-		// the string array is passed just so that the correct type can be created
-		return input.toArray(new String [0]);
-	}
+            String s = data[i];
+            lengths[i] = s.length();
 
-	// YOUR SORTING METHOD GOES HERE.
-	// You may call other methods and use other classes.
-	// Note: you may change the return type of the method.
-	// You would need to provide your own function that prints your sorted array to
-	// a file in the exact same format that my program outputs
-	private static void sort(String [] toSort) {
-		Arrays.sort(toSort, new SortingCompetitionComparator());
-	}
+            long sum = 0;
+            int count = 0;
+            int position = 1;
 
-	private static class SortingCompetitionComparator implements Comparator<String> {
-		private static int toVal(String seq){
-			int result = 0;
-			int n = seq.length();
-			int j = 1;
-			for(int i = n-1; i>=0; i--){
-				if(seq.charAt(i)=='1'){
-					result += 2*j-1;
-				}
-				j++;				
-			}
+            for (int j = s.length() - 1; j >= 0; j--) {
 
-			return result;
-		}
-		private static int countOnes(String seq){
-			int count = 0;
-			int n = seq.length();
-			for(int i = n-1; i>=0; i--){
-				if(seq.charAt(i)=='1'){
-					count++;
-				}			
-			}
+                if (s.charAt(j) == '1') {
+                    sum += 2L * position - 1;
+                    count++;
+                }
 
-			return count;
-		}
+                position++;
+            }
 
-		@Override
-		public int compare(String seq1, String seq2) {
-			int val1 = toVal(seq1);
-			int val2 = toVal(seq2);
-			int count1 = countOnes(seq1);
-			int count2 = countOnes(seq2);
+            sums[i] = sum;
+            ones[i] = count;
+        }
 
-			if(val1 != val2){
-				return val1 - val2; // Values are different
-			} 
-			
-			if(count1 != count2){
-				return count1 - count2; // # of ones are different
-			} 
+        Integer[] indexes = new Integer[data.length];
 
-			if(seq1.length() != seq2.length()){
-				return seq1.length() - seq2.length(); // Strings are different lengths
-			}
+        for (int i = 0; i < indexes.length; i++) {
+            indexes[i] = i;
+        }
 
-			return seq1.compareTo(seq2);
-		}
+        Arrays.sort(indexes, (a, b) -> {
 
-		public static void runComparatorTests() {
-			String str24a = "101101";
-			String str24b = "110011";
-			String str24c = "10010000"; 
-			String str24d = "1100000"; 
-			String str25  = "11111";
-			System.out.println(toVal(str24a)); // Should get 1 + 5 + 7 + 11   = 24
-			System.out.println(toVal(str24b)); // Should get 1 + 3 + 9 + 11   = 24			 		
-			System.out.println(toVal(str24c)); // Should get 9 + 15           = 24			 		
-			System.out.println(toVal(str24d)); // Should get 13 + 11          = 24			 		
-			System.out.println(toVal(str25)); // Should get 1 + 3 + 5 + 7 + 9 = 25
+            int result = Long.compare(sums[a], sums[b]);
 
-			System.out.println("Comparing arr1 and arr2");
-			System.out.println((new SortingCompetitionComparator()).compare(str24a, str25)); //Neg	
-			System.out.println((new SortingCompetitionComparator()).compare(str24a, str24c)); //Pos
-			System.out.println((new SortingCompetitionComparator()).compare(str24a, str24b)); //Neg
-			System.out.println((new SortingCompetitionComparator()).compare(str24c, str24d)); //Pos
-		}		
-	}
-	
-	private static void writeOutResult(String [] sorted, String outputFilename) throws FileNotFoundException {
-		PrintWriter out = new PrintWriter(outputFilename);
-		for (String s : sorted) {			
-			out.println(s);
-		}
-		out.close();
-	}		
+            if (result != 0) {
+                return result;
+            }
+
+            result = Integer.compare(ones[a], ones[b]);
+
+            if (result != 0) {
+                return result;
+            }
+
+            result = Integer.compare(lengths[a], lengths[b]);
+
+            if (result != 0) {
+                return result;
+            }
+
+            return data[a].compareTo(data[b]);
+        });
+
+        String[] sorted = new String[data.length];
+
+        for (int i = 0; i < indexes.length; i++) {
+            sorted[i] = data[indexes[i]];
+        }
+
+        System.arraycopy(sorted, 0, data, 0, data.length);
+    }
+
+    private static void writeOutResult(
+            String[] sorted, String outputFilename)
+            throws FileNotFoundException {
+
+        PrintWriter out = new PrintWriter(outputFilename);
+
+        for (String s : sorted) {
+            out.println(s);
+        }
+
+        out.close();
+    }
+
+    private static class SortingCompetitionComparator
+            implements java.util.Comparator<String> {
+
+        private static int toVal(String seq) {
+            int result = 0;
+            int n = seq.length();
+            int j = 1;
+
+            for (int i = n - 1; i >= 0; i--) {
+                if (seq.charAt(i) == '1') {
+                    result += 2 * j - 1;
+                }
+                j++;
+            }
+
+            return result;
+        }
+
+        private static int countOnes(String seq) {
+            int count = 0;
+
+            for (int i = seq.length() - 1; i >= 0; i--) {
+                if (seq.charAt(i) == '1') {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        @Override
+        public int compare(String seq1, String seq2) {
+
+            int val1 = toVal(seq1);
+            int val2 = toVal(seq2);
+
+            if (val1 != val2) {
+                return Integer.compare(val1, val2);
+            }
+
+            int count1 = countOnes(seq1);
+            int count2 = countOnes(seq2);
+
+            if (count1 != count2) {
+                return Integer.compare(count1, count2);
+            }
+
+            if (seq1.length() != seq2.length()) {
+                return Integer.compare(seq1.length(), seq2.length());
+            }
+
+            return seq1.compareTo(seq2);
+        }
+
+        public static void runComparatorTests() {
+
+            String str24a = "101101";
+            String str24b = "110011";
+            String str24c = "10010000";
+            String str24d = "1100000";
+            String str25 = "11111";
+
+            System.out.println(toVal(str24a));
+            System.out.println(toVal(str24b));
+            System.out.println(toVal(str24c));
+            System.out.println(toVal(str24d));
+            System.out.println(toVal(str25));
+
+            System.out.println("Comparing arr1 and arr2");
+            System.out.println(
+                    (new SortingCompetitionComparator()).compare(str24a, str25));
+            System.out.println(
+                    (new SortingCompetitionComparator()).compare(str24a, str24c));
+            System.out.println(
+                    (new SortingCompetitionComparator()).compare(str24a, str24b));
+            System.out.println(
+                    (new SortingCompetitionComparator()).compare(str24c, str24d));
+        }
+    }
 }
+
