@@ -1,0 +1,163 @@
+Running round2a.txt
+
+
+ Group 0: 
+
+13698
+
+13420
+
+13428
+
+Median: 13428.0
+Results of diff:
+
+
+ Group 1: 
+
+
+
+
+Median: 0.0
+Results of diff:
+
+
+ Group 2: 
+
+130
+
+130
+
+130
+
+Median: 130.0
+Results of diff:
+
+
+ Group 3: 
+
+53
+
+52
+
+53
+
+Median: 53.0
+Results of diff:
+
+
+ Group 4: 
+
+479
+
+479
+
+468
+
+Median: 479.0
+Results of diff:
+
+
+ Group 5: 
+
+472
+
+470
+
+481
+
+Median: 472.0
+Results of diff:
+
+
+ Group 6: 
+
+
+
+
+Median: 0.0
+Results of diff:
+
+Running round2a.txt
+
+
+ Group 0: 
+
+13537
+
+13081
+
+13695
+
+Median: 13537.0
+Results of diff:
+
+
+ Group 1: 
+
+
+
+
+Median: 0.0
+Results of diff:
+
+
+ Group 2: 
+
+130
+
+129
+
+129
+
+Median: 129.0
+Results of diff:
+
+
+ Group 3: 
+
+52
+
+53
+
+53
+
+Median: 53.0
+Results of diff:
+
+
+ Group 4: 
+
+471
+
+467
+
+480
+
+Median: 471.0
+Results of diff:
+
+
+ Group 5: 
+
+474
+
+473
+
+465
+
+Median: 473.0
+Results of diff:
+
+
+ Group 6: 
+
+190
+
+195
+
+180
+
+Median: 190.0
+Results of diff:
+

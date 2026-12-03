@@ -1,0 +1,88 @@
+Running round2b.txt
+
+
+ Group 0: 
+
+Running round2b.txt
+
+
+ Group 0: 
+
+13700
+
+13590
+
+13623
+
+Median: 13623.0
+Results of diff:
+
+
+ Group 1: 
+
+
+
+
+Median: 0.0
+Results of diff:
+
+
+ Group 2: 
+
+131
+
+130
+
+130
+
+Median: 130.0
+Results of diff:
+
+
+ Group 3: 
+
+54
+
+52
+
+54
+
+Median: 54.0
+Results of diff:
+
+
+ Group 4: 
+
+478
+
+479
+
+478
+
+Median: 478.0
+Results of diff:
+
+
+ Group 5: 
+
+469
+
+481
+
+473
+
+Median: 473.0
+Results of diff:
+
+
+ Group 6: 
+
+180
+
+182
+
+182
+
+Median: 182.0
+Results of diff:
+
