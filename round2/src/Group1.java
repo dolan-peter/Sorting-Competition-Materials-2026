@@ -11,7 +11,7 @@ import java.util.Scanner;
 // To avoid file reading/writing connections to the server, run in /tmp 
 // of your lab machine.
 
-public class Group1 {  #No Submission from Group 0
+public class Group1 {  //No Submission from Group 0
 
 	public static void main(String[] args) throws InterruptedException, FileNotFoundException {
 
